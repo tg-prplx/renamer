@@ -27,7 +27,7 @@ def main(
     force: bool = typer.Option(
         False,
         "--force",
-        help="Process all files and skip unsupported ones instead of filtering them out.",
+        help="Process all files; unsupported types use a plain-text fallback.",
     ),
     model: str = typer.Option("ibm/granite-4-h-tiny", "--model"),
     base_url: str = typer.Option("http://localhost:1234/v1", "--base-url"),

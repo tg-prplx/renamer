@@ -28,6 +28,7 @@ class ExtractorConfig:
     max_chars: int
     ocr_enabled: bool
     ocr_lang: str
+    force_text_fallback: bool
 
 
 class ContentExtractor:
@@ -41,6 +42,8 @@ class ContentExtractor:
         if suffix == ".docx":
             return self._extract_docx(path)
         if suffix == ".txt":
+            return self._extract_txt(path)
+        if self.cfg.force_text_fallback:
             return self._extract_txt(path)
         raise ValueError(f"Unsupported file type: {path.suffix}")
 
@@ -110,7 +113,9 @@ class ContentExtractor:
         return combined
 
     def _extract_txt(self, path: Path) -> str:
-        data = path.read_bytes()
+        max_bytes = max(1, self.cfg.max_chars * 4)
+        with path.open("rb") as f:
+            data = f.read(max_bytes)
         text = data.decode("utf-8", errors="ignore")
         if len(text) > self.cfg.max_chars:
             text = text[: self.cfg.max_chars]

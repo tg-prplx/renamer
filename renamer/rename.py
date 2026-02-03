@@ -27,6 +27,7 @@ class Renamer:
                 max_chars=cfg.max_chars,
                 ocr_enabled=cfg.ocr_enabled,
                 ocr_lang=cfg.ocr_lang,
+                force_text_fallback=cfg.force,
             )
         )
         self.llm = LMStudioClient(
