@@ -13,6 +13,7 @@ class Config:
     max_chars: int
     ocr_enabled: bool
     ocr_lang: str
+    force: bool
     model: str
     base_url: str
     api_key: str | None

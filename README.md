@@ -1,22 +1,29 @@
 # LM Studio File Renamer
 
-Rename PDF/DOCX/TXT files based on their content using the LM Studio OpenAI-compatible API.
+Инструмент для переименования файлов по содержанию с помощью LM Studio (OpenAI‑совместимый API).
+Поддерживает `PDF`, `DOCX`, `TXT`, а для сканов PDF — OCR.
 
-## Features
-- Extracts text from PDF/DOCX/TXT.
-- OCR for image-only PDFs.
-- Calls LM Studio to suggest a short, relevant filename.
-- Sanitizes filenames and avoids collisions.
-- Dry-run mode to preview changes.
-- Live progress with per-file results.
+## Возможности
+- Извлечение текста из `PDF/DOCX/TXT`.
+- OCR для image‑PDF.
+- Генерация короткого релевантного имени файла через LM Studio.
+- Безопасная нормализация имени + защита от коллизий.
+- `--dry-run` для предпросмотра.
+- Живой прогресс по каждому файлу.
+- Параллельная обработка.
 
-## Requirements
+## Требования
 - Python 3.10+
-- LM Studio running locally with an OpenAI-compatible server
-  - Default base URL: `http://localhost:1234/v1`
-  - Model: `ibm/granite-4-h-tiny`
+- LM Studio с OpenAI‑совместимым сервером
+  - Base URL по умолчанию: `http://localhost:1234/v1`
+  - Модель по умолчанию: `ibm/granite-4-h-tiny`
 
-## Install
+### OCR (опционально)
+Нужно установить Tesseract и Poppler:
+- macOS: `brew install tesseract poppler`
+- Ubuntu: `sudo apt-get install tesseract-ocr poppler-utils`
+
+## Установка
 
 ```bash
 python -m venv .venv
@@ -24,39 +31,37 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-If editable install fails in an offline environment, you can run the local launcher instead:
+Если `pip install -e .` не работает в офлайн‑среде, используйте локальный лаунчер:
 
 ```bash
 /Users/prplx/Documents/renamer/pdf-renamer /path/to/files --dry-run
 ```
 
-## Usage
+## Быстрый старт
 
 ```bash
-pdf-renamer /path/to/pdfs --dry-run
+pdf-renamer /path/to/files --dry-run
 ```
 
-Common options:
-- `--recursive` - scan subfolders
-- `--max-pages 3` - limit pages used for content
-- `--max-chars 8000` - limit characters sent to the model
-- `--ocr/--no-ocr` - enable OCR for image-only PDFs
-- `--ocr-lang rus+eng` - tesseract language(s)
+## Параметры
+- `--recursive` — обход подкаталогов
+- `--max-pages 3` — максимум страниц для анализа (PDF)
+- `--max-chars 8000` — максимум символов на файл
+- `--ocr/--no-ocr` — включить/отключить OCR
+- `--ocr-lang rus+eng` — языки Tesseract
 - `--model ibm/granite-4-h-tiny`
 - `--base-url http://localhost:1234/v1`
-- `--api-key` - optional, LM Studio usually ignores it
-- `--workers 4` - parallel workers for faster processing
+- `--api-key` — опционально, LM Studio обычно игнорирует
+- `--workers 4` — количество потоков
+- `--force` — проходить по всем файлам и пропускать неподдерживаемые
 
-Example:
+## Пример
 
 ```bash
-pdf-renamer ./invoices --recursive --max-pages 2 --max-chars 6000
+pdf-renamer ./invoices --recursive --max-pages 2 --max-chars 6000 --workers 6
 ```
 
-## Notes
-- Filenames are sanitized to be cross-platform safe.
-- If a suggested name already exists, a numeric suffix is added.
-- For safety, start with `--dry-run`.
-- OCR requires Tesseract and Poppler installed on your system.
-  - macOS: `brew install tesseract poppler`
-  - Ubuntu: `sudo apt-get install tesseract-ocr poppler-utils`
+## Заметки
+- Имя файла нормализуется для совместимости между ОС.
+- При совпадении имени добавляется суффикс.
+- Для безопасности используйте `--dry-run` перед реальным применением.

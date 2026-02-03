@@ -140,6 +140,10 @@ class Renamer:
     def _analyze_file(self, path: Path) -> tuple[str, str]:
         try:
             content = self.extractor.extract(path)
+        except ValueError:
+            if self.cfg.force:
+                return ("skipped", "unsupported")
+            return ("error", "unsupported")
         except Exception as exc:
             msg = "extract-failed"
             if "OCR dependencies" in str(exc):

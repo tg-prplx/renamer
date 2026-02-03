@@ -117,11 +117,17 @@ class ContentExtractor:
         return text
 
 
-def iter_supported_files(root: Path, recursive: bool) -> list[Path]:
+def iter_files(root: Path, recursive: bool, include_unsupported: bool) -> list[Path]:
     exts = {".pdf", ".docx", ".txt"}
     pattern = "**/*" if recursive else "*"
     files: list[Path] = []
     for path in root.glob(pattern):
-        if path.is_file() and path.suffix.lower() in exts:
+        if not path.is_file():
+            continue
+        if include_unsupported or path.suffix.lower() in exts:
             files.append(path)
     return files
+
+
+def iter_supported_files(root: Path, recursive: bool) -> list[Path]:
+    return iter_files(root, recursive, include_unsupported=False)

@@ -8,7 +8,7 @@ from rich.console import Console
 from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 
 from .config import Config
-from .extractors import iter_supported_files
+from .extractors import iter_files, iter_supported_files
 from .rename import Renamer
 
 app = typer.Typer(add_completion=False, help="Rename PDF/DOCX/TXT files using LM Studio API.")
@@ -24,6 +24,11 @@ def main(
     max_chars: int = typer.Option(8000, "--max-chars", min=500, max=50000),
     ocr_enabled: bool = typer.Option(True, "--ocr/--no-ocr", help="Enable OCR for image-only PDFs."),
     ocr_lang: str = typer.Option("rus+eng", "--ocr-lang", help="Tesseract language(s)."),
+    force: bool = typer.Option(
+        False,
+        "--force",
+        help="Process all files and skip unsupported ones instead of filtering them out.",
+    ),
     model: str = typer.Option("ibm/granite-4-h-tiny", "--model"),
     base_url: str = typer.Option("http://localhost:1234/v1", "--base-url"),
     api_key: Optional[str] = typer.Option(None, "--api-key"),
@@ -42,6 +47,7 @@ def main(
         max_chars=max_chars,
         ocr_enabled=ocr_enabled,
         ocr_lang=ocr_lang,
+        force=force,
         model=model,
         base_url=base_url,
         api_key=api_key,
@@ -53,7 +59,7 @@ def main(
         workers=workers,
     )
 
-    files = list(iter_supported_files(cfg.input_dir, cfg.recursive))
+    files = list(iter_files(cfg.input_dir, cfg.recursive, include_unsupported=cfg.force))
     if not files:
         console.print("No supported files found.")
         raise typer.Exit(code=1)
